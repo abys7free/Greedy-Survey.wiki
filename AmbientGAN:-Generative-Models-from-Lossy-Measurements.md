@@ -41,5 +41,51 @@
 # 4. Measurement Models
 
 * Block-Pixels: 확률 p에 따라 독립적으로 각각의 픽셀 값이 0
-* Convolve+Noise: k를 convolution kernel 이라고 하고, <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/noise_distribution.PNG?raw=true" width="10%" height="10%"> 이라고 하면, measurements는 <br />
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/measurement_f.PNG?raw=true" width="20%" height="20%">
+* Convolve+Noise: k를 convolution kernel 이라고 하고, <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/noise_distribution.PNG?raw=true" width="10%" height="10%"> 이라고 하면, <br />
+&nbsp;**measurements**는 <br />
+&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/measurement_f.PNG?raw=true" width="20%" height="20%">
+* Block-Patch: 임의로 선정된 k x k patch가 0으로 설정.
+* Keep-Patch: 임의로 선정된 k x k patch 바깥의 값들이 0으로 설정.
+* Extract-Patch: 임의로 선정된 k x k patch가 추출됨.
+* Pad-Rotate-Project: 4면을 모두 패딩하고 회전을 시킴.
+* Pad-Rotate-Project-세타: 위와 같은데 대신 회전각을 정해줌.
+* Gaussian-Projection: random Gaussian vector로 project함.
+
+# 5. Theoretical Result
+
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theoretical_0.PNG?raw=true" width="100%" height="100%"><br />
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theoretical_1.PNG?raw=true" width="100%" height="100%">
+
+# 6. Datasets and Model Architectures
+
+* **MNIST**, **CelebA**, **CIFAR-10**
+* MNIST: <br/>
+&nbsp; first model- conditional DCGAN, second model- unconditional Wasserstein GAN with gradient penalty.
+* celebA: <br/>
+&nbsp; unconditional DCGAN
+* CIFAR-10: <br />
+&nbsp; Auxiliary Classifier Wasserstein GAN with gradient penalty(ACWGANGP)
+
+
+# 7. BASELINES
+
+* "ignore" baseline: A crude baseline is to **ignore that any measurement happened at all**.
+* "stronger" baseline: If the measurement functions f_세타 were invertible, and we observed 세타_i for each measurement y_i in our dataset, we could just invert the functions to objain full-samples x_i = f역함수_세타_i(y_i)
+1) We may not observe 세타_i
+2) Functions may not be invertible.
+
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_0.PNG?raw=true" width="100%" height="100%">
+
+
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_1.PNG?raw=true" width="100%" height="100%">
+
+
+# 8. Qualitative Results
+
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_2.PNG?raw=true" width="100%" height="100%">
+
+# 9. Quantitative Results
+
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_3.PNG?raw=true" width="100%" height="100%">
+
+
