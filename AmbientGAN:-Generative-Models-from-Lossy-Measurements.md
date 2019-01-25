@@ -82,10 +82,12 @@
 
 # 8. Qualitative Results
 
+자세한 설명은 논문으로 대체하겠습니다.
 <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_2.PNG?raw=true" width="100%" height="100%">
 
 # 9. Quantitative Results
 
+자세한 설명은 논문으로 대체하겠습니다.
 <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_3.PNG?raw=true" width="100%" height="100%">
 
 
