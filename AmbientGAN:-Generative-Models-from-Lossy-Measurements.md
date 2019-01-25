@@ -72,7 +72,7 @@
 * "ignore" baseline: A crude baseline is to **ignore that any measurement happened at all**.
 * "stronger" baseline: If the measurement functions <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/f_theta.PNG?raw=true" width="3%" height="3%"> were invertible, and we observed <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theta_i.PNG?raw=true" width="3%" height="3%"> for each measurement y_i in our dataset, we could just invert the functions to objain full-samples <br />
 &nbsp;<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/invert.PNG?raw=true" width="20%" height="20%"><br/>
-1) We may not observe <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/invert.PNG?raw=true" width="10%" height="10%">
+1) We may not observe <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/invert.PNG?raw=true" width="20%" height="20%">
 2) Functions may not be invertible.
 
 <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_0.PNG?raw=true" width="100%" height="100%">
