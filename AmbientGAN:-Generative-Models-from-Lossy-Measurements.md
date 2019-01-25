@@ -23,18 +23,18 @@
 
 * The idea is simple: rather than distinguish a real image from a generated image as in a traditional GAN, our discriminator must **distinguish a real measurement** from **a simulated measurement of a generated image**.  
 
-
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/training.PNG?raw=true" width="100%" height="100%">
   
 # 2. Related Work
 
 * Our work is also closely related to [Gadelha et al. (2016)] where the authors create 3D object shapes from a dataset of 2D projections. We note that their setup is a special case of the AmbientGAN framework where the measurement process creates 2D projections using weighted sums of voxel occupancies.
 
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/training.PNG?raw=true" width="50%" height="50%">
 
 # 3. Notation and our approach
 
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/notation.PNG?raw=true" width="80%" height="80%"><br />
+<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/notation.PNG?raw=true" width="100%" height="100%"><br />
 \* 출처: https://ml-dnn.tistory.com/9#2-1-Notation
+
 <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/notation_paper.PNG?raw=true" width="100%" height="100%"><br />
 
 
