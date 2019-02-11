@@ -60,12 +60,12 @@
 
 # 2. Progressive Growing of GANs
 
-structure img
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure1.PNG?raw=true" width="100%" height="100%">
 
 - 우리의 주요 공현은 저해상도 이미지부터 점진적으로 학습을 한다는 것이다.
 - 이는 처음에 이미지의 large-scale structure를 찾고 increasingly finer scale detail로 attention을 옮긴다는 것이다. (동시에 배우는 것 대신에)
 
-figure2 img
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure2.PNG?raw=true" width="100%" height="100%">
 
 - 우리는 서로의 미러 이미지이고 동시에 성장하는 Generator와 Discriminator networks를 사용한다.
 - 모든 레이어는 trainable하다.
@@ -120,8 +120,8 @@ figure2 img
 
 - 우리는 weight initialization을 조심스럽게 하는 최근의 경향에서 일탈했다.
 - '시시한' N(0, 1) initialization을 하였고 명시적으로 runtime에서 weights를 scale하였다.
-- 그림
-    - Wi: weights
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width="20%" height="20%">
+    - W<sub>i</sub>: weights
     - c: per-layer normalization constant from He's initialize(He al., 2015).
 
     - 동적으로 이것을 하는 것의 이점은 다소 미묘하지만 RMSProp이나 Adam에서 주로 쓰이는 scale-invariance 와 관련이 있다.
@@ -134,9 +134,9 @@ figure2 img
 
 - competition의 결과로 Generator와 Discriminator 안의 magnitudes가 통제권을 벗어나는 시나리오를 허용하지 않기 위해서, 우리는 각 pixel의 feature vector를 Generator 안에서 각 conv-layer 후에 unit length로 normalize를 하였다.
 - 우리는 이것을 "local response normalization"(Krizhevsky et al., 2012)의 variant를 사용해서 하였다.
-- 그림.
+- <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width ="20%" height="20%"> <br />
     - N: feature map의 수
-    - a_x,y, b_x,y: pixel (x, y)에서의 기존 feature 벡터와 normalized 벡터.
+    - a<sub>x,y</sub>, b<sub>x,y</sub>: pixel (x, y)에서의 기존 feature 벡터와 normalized 벡터.
 
 - 우리는 이런 heavy-handed constraint가 generator를 어떻게도 해치지 않는다는 것이 놀랍다는 것을 발견했고, 실제로도 대두분의 데이터셋에서 결과를 크게 바꾸지 않으면서도 escalation of signal magnitudes를 필요할 때 매우 효과적으로 막았다.
 
