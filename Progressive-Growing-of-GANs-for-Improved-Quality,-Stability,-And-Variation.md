@@ -106,36 +106,85 @@ figure2 img
 >  Alternative solutions to the variation problem include unrolling the discriminator (Metz et al., 2016) to regularize its updates, and a “repelling regularizer” (Zhao et al., 2017) that adds a new loss term to the generator, trying to encourage it to orthogonalize the feature vectors in a minibatch. The multiple generators of Ghosh et al. (2017) also serve a similar goal. We acknowledge that these solutions may increase the variation even more than our solution – or possibly be orthogonal to it – but leave a detailed comparison to a later time.
 
 
+# 4. Normalization in Generator and Discriminator
 
+- GAN들은 unhealthy competition으로 인한 escalation of signal magnitudes 하기 쉽다.
+- 이때까지는 다 Batch normalization을 사용해왔다.
+- BN은 covariate shift를 제거하기 위한 것이다.
+- 그러나 우리는 그것이 GANs에서 issue가 된다는 것을 관찰하지 못했다.
+- 우리는 GANs에서 필요한 것은 signal magnitudes and competition을
+제한하는 것이라고 믿는다.
+- 우리는 그 무엇도 learnable parameters가 아닌 두 가지 재료로 이루어진 다른 방법을 사용한다.
+
+## 4.1 Equalized Learning Rate
+
+- 우리는 weight initialization을 조심스럽게 하는 최근의 경향에서 일탈했다.
+- '시시한' N(0, 1) initialization을 하였고 명시적으로 runtime에서 weights를 scale하였다.
+- 그림
+    - Wi: weights
+    - c: per-layer normalization constant from He's initialize(He al., 2015).
+
+    - 동적으로 이것을 하는 것의 이점은 다소 미묘하지만 RMSProp이나 Adam에서 주로 쓰이는 scale-invariance 와 관련이 있다.
+        - update를 parameter의 scale에 독립적으로 만든다.
+        - 어떤 parameters가 다른 것들에 비해 larger dynamic range를 가지고 있다면 조정하는데 더 많은 시간이 걸릴 것이다.
+        - 이것은 현대의 initializers가 야기하는 시나리오이며 따라서 learning rate가 동시에 너무 크거나 너무 작을 수도 있다.
+        - 우리의 접근법은 dynamic range를 보장하기 때문에 모든 weights에 대해서 learning speed가 같다.
+
+## 4.2 Pixelwise Feature Vector normalization in Generator
+
+- competition의 결과로 Generator와 Discriminator 안의 magnitudes가 통제권을 벗어나는 시나리오를 허용하지 않기 위해서, 우리는 각 pixel의 feature vector를 Generator 안에서 각 conv-layer 후에 unit length로 normalize를 하였다.
+- 우리는 이것을 "local response normalization"(Krizhevsky et al., 2012)의 variant를 사용해서 하였다.
+- 그림.
+    - N: feature map의 수
+    - a_x,y, b_x,y: pixel (x, y)에서의 기존 feature 벡터와 normalized 벡터.
+
+- 우리는 이런 heavy-handed constraint가 generator를 어떻게도 해치지 않는다는 것이 놀랍다는 것을 발견했고, 실제로도 대두분의 데이터셋에서 결과를 크게 바꾸지 않으면서도 escalation of signal magnitudes를 필요할 때 매우 효과적으로 막았다.
+
+# 5. Multi-Scale Statistical Similarity for Assessing GAN Results
+
+- GAN 끼리 results를 비교하기 위해서 엄청한 숫자의 이미지들을 조사해야한다. 이것은 매우 지루하고, 어렵고, 주관적이다.
+- 여러가지를 찾아봤다. MS_SSIM(Odena et al., 2017) 같은 경우들은 large-scale mode collapses를 잘 찾아냈지만 작은 effects들, 예를 들어 textures나 colors에 있어서의 variation의 손실에는 반응하는데 실패했다. 그리고 이들은 직접적으로 이미지 quality를 training set과의 유사성의 관점에서 평가하지 않는다.
+
+- 우리는 모든 scales에서 성공적인 제너레이터는 local image의 structure가 training data set과 비슷한 samples을 생산할 것이라는 intuition을 기반으로 했다.
+- 우리는 이것을 연구하기를 제안한다. 어떻게 연구하냐면, 생성된 이미지들과 target 이미지들의 Laplacian pyramid((Burt & Adelson, 1987) representations으로부터 도출된 local image patches의 분포들 사이에서  multi-scale statistical similarity를 고려하면서, 16 x 16의  low-pass resolution에서 시작하여서.
+- 표준 관행대로, pyramid는 full resolution에 도달할 때까지 점진적으로 두배가 된다. 각각의 성공적인 level은 기존 level의 up-sampled version의 차이를 인코딩한다.
+
+> A single Laplacian pyramid level corresponds to a specific spatial frequency band. We randomly sample 16384 images and extract 128 descriptors from each level in the Laplacian pyramid, giving us 221 (2.1M) descriptors per level. Each descriptor is a 7  7 pixel neighborhood with 3 color channels, denoted by x 2 R773 = R147. We denote the patches from level l of the training set and generated set as fxl ig221 i=1 and fyl
+ig221 i=1, respectively. We first normalize fxl ig and fyl
+ig w.r.t. the mean and standard deviation of each color channel, and then estimate the statistical similarity by computing their sliced Wasserstein distance SWD(fxl ig; fyl ig), an efficiently computable randomized approximation to earthmovers distance, using 512 projections (Rabin et al., 2011).
+Intuitively a smallWasserstein distance indicates that the distribution of the patches is similar, meaning that the training images and generator samples appear similar in both appearance and variation at this spatial resolution. In particular, the distance between the patch sets extracted from the lowestresolution 16  16 images indicate similarity in large-scale image structures, while the finest-level patches encode information about pixel-level attributes such as sharpness of edges and noise.
+ 
+
+# 6. Experiments
+
+Appendix A 참조 + latent space interpolations.
+[vidoe](https://youtu.be/G06dEcZ-QTg)
 &nbsp; first model- conditional DCGAN, second model- unconditional Wasserstein GAN with gradient penalty.
 * celebA: <br/>
 &nbsp; unconditional DCGAN
 * CIFAR-10: <br />
 &nbsp; Auxiliary Classifier Wasserstein GAN with gradient penalty(ACWGANGP)
 
+## 6.1 IMPORTANCE OF INDIVIDUAL CONTRIBUTIONS IN TERMS OF STATISTICAL SIMILARITY
 
-# 7. BASELINES
+## 6.1 IMPORTANCE OF INDIVIDUAL CONTRIBUTIONS IN TERMS OF STATISTICAL SIMILARITY
 
-* "ignore" baseline: A crude baseline is to **ignore that any measurement happened at all**.
-* "stronger" baseline: If the measurement functions <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/f_theta.PNG?raw=true" width="3%" height="3%"> were invertible, and we observed <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theta_i.PNG?raw=true" width="3%" height="3%"> for each measurement y_i in our dataset, we could just invert the functions to objain full-samples <br />
-&nbsp;<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/invert.PNG?raw=true" width="20%" height="20%"><br/>
-1) We may not observe <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/invert.PNG?raw=true" width="20%" height="20%">
-2) Functions may not be invertible.
+## 6.2 CONVERGENCE AND TRAINING SPEED
 
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_0.PNG?raw=true" width="100%" height="100%">
+## 6.3 HIGH-RESOLUTION IMAGE GENERATION USING CELEBA-HQ DATASET
 
+## 6.4 LSUN RESULTS
 
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_1.PNG?raw=true" width="100%" height="100%">
+## 6.5 CIFAR10 INCEPTION SCORES
 
 
-# 8. Qualitative Results
+# 7. Discussion
 
-자세한 설명은 논문으로 대체하겠습니다.
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_2.PNG?raw=true" width="100%" height="100%">
+- 기존의 GANs에 비해서 quality가 좋고, 훈련도 고해상도에서 안정적이긴 하지만 아직 true photorealism과는 거리가 멀다.
+- Semantic sensibility and understanding dataset-dependent constraints, 예를 들어 특정 물체가 curved기보다 straight, 과제가 많이 남아 있다.
+- micro-structure of the images에 개선의 여지가 있다.
+- realism이 거의 손에 닿을 듯하다. 특히 CELEBA_HQ에서.
 
-# 9. Quantitative Results
+# 8. Acknowledgements
 
-자세한 설명은 논문으로 대체하겠습니다.
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/results_3.PNG?raw=true" width="100%" height="100%">
-
-
+- 고마운 사람들 말하고 있네요.
