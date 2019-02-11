@@ -97,10 +97,10 @@
 - 우리는 이 과정을 variation을 높이면서도 엄청나게 단순화시켰다.
 
 - neither learnable params nor new hyperparams.
-1. minibatch에서 각 spatial location 안의 각 features의 standard deviation을 계산했다.
-2. 모든 features와 spatial locations에서의 estimates들을 average해서 single value로 만들었다.
-3. 이 값을 복제하여서 모든 spatial locations와 minibatch에 concatenate한다. 하나의 (constant) feature map을 만들어내는 것이다.
-4. 이 layer는 discriminator의 어느 곳이든 삽입될 수 있지만 끝 쪽에 넣는 것이 최선이라는 것을 발견했다.
+> 1. minibatch에서 각 spatial location 안의 각 features의 standard deviation을 계산했다.
+> 2. 모든 features와 spatial locations에서의 estimates들을 average해서 single value로 만들었다.
+> 3. 이 값을 복제하여서 모든 spatial locations와 minibatch에 concatenate한다. 하나의 (constant) feature map을 만들어내는 것이다.
+> 4. 이 layer는 discriminator의 어느 곳이든 삽입될 수 있지만 끝 쪽에 넣는 것이 최선이라는 것을 발견했다.
 
 - 아래와 같은 방법들이 또 있는데 우리보다 더 variation을 높일 수도 있다는 것을 인정한다. 뒤에서 다루겠다.
 >  Alternative solutions to the variation problem include unrolling the discriminator (Metz et al., 2016) to regularize its updates, and a “repelling regularizer” (Zhao et al., 2017) that adds a new loss term to the generator, trying to encourage it to orthogonalize the feature vectors in a minibatch. The multiple generators of Ghosh et al. (2017) also serve a similar goal. We acknowledge that these solutions may increase the variation even more than our solution – or possibly be orthogonal to it – but leave a detailed comparison to a later time.
@@ -120,7 +120,7 @@
 
 - 우리는 weight initialization을 조심스럽게 하는 최근의 경향에서 일탈했다.
 - '시시한' N(0, 1) initialization을 하였고 명시적으로 runtime에서 weights를 scale하였다.
-<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width="20%" height="20%">
+- <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width="20%" height="20%">
     - W<sub>i</sub>: weights
     - c: per-layer normalization constant from He's initialize(He al., 2015).
 
@@ -134,9 +134,10 @@
 
 - competition의 결과로 Generator와 Discriminator 안의 magnitudes가 통제권을 벗어나는 시나리오를 허용하지 않기 위해서, 우리는 각 pixel의 feature vector를 Generator 안에서 각 conv-layer 후에 unit length로 normalize를 하였다.
 - 우리는 이것을 "local response normalization"(Krizhevsky et al., 2012)의 variant를 사용해서 하였다.
-- <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width ="20%" height="20%"> <br />
-    - N: feature map의 수
-    - a<sub>x,y</sub>, b<sub>x,y</sub>: pixel (x, y)에서의 기존 feature 벡터와 normalized 벡터.
+- <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/lr.PNG?raw=true" width ="20%" height="20%">
+
+- N: feature map의 수 <br />
+- a<sub>x,y</sub>, b<sub>x,y</sub>: pixel (x, y)에서의 기존 feature 벡터와 normalized 벡터. <br />
 
 - 우리는 이런 heavy-handed constraint가 generator를 어떻게도 해치지 않는다는 것이 놀랍다는 것을 발견했고, 실제로도 대두분의 데이터셋에서 결과를 크게 바꾸지 않으면서도 escalation of signal magnitudes를 필요할 때 매우 효과적으로 막았다.
 
@@ -149,10 +150,13 @@
 - 우리는 이것을 연구하기를 제안한다. 어떻게 연구하냐면, 생성된 이미지들과 target 이미지들의 Laplacian pyramid((Burt & Adelson, 1987) representations으로부터 도출된 local image patches의 분포들 사이에서  multi-scale statistical similarity를 고려하면서, 16 x 16의  low-pass resolution에서 시작하여서.
 - 표준 관행대로, pyramid는 full resolution에 도달할 때까지 점진적으로 두배가 된다. 각각의 성공적인 level은 기존 level의 up-sampled version의 차이를 인코딩한다.
 
-> A single Laplacian pyramid level corresponds to a specific spatial frequency band. We randomly sample 16384 images and extract 128 descriptors from each level in the Laplacian pyramid, giving us 221 (2.1M) descriptors per level. Each descriptor is a 7  7 pixel neighborhood with 3 color channels, denoted by x 2 R773 = R147. We denote the patches from level l of the training set and generated set as fxl ig221 i=1 and fyl
-ig221 i=1, respectively. We first normalize fxl ig and fyl
-ig w.r.t. the mean and standard deviation of each color channel, and then estimate the statistical similarity by computing their sliced Wasserstein distance SWD(fxl ig; fyl ig), an efficiently computable randomized approximation to earthmovers distance, using 512 projections (Rabin et al., 2011).
-Intuitively a smallWasserstein distance indicates that the distribution of the patches is similar, meaning that the training images and generator samples appear similar in both appearance and variation at this spatial resolution. In particular, the distance between the patch sets extracted from the lowestresolution 16  16 images indicate similarity in large-scale image structures, while the finest-level patches encode information about pixel-level attributes such as sharpness of edges and noise.
+> A single Laplacian pyramid level은 특정한 공간의 frequency band와 대응된다. 우리는 무작위로 16384개의 이미지들을 sample하고 128개의 descriptors를 Laplacian pyramid의 각 level로부터 추출하였다. 이는 우리에게 2의 21승 (2.1M)개의 레벨당 descriptors를 주었다.
+각 descriptor는 3 color 채널을 가진 7 x 7 pixel neighborhood 이다. 이는 <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/p_0.PNG?raw=true" width ="10%" height="10%"> 이렇게 표시된다. 우리는 트레이닝 셋과 생성된 셋의 각 level *l*로부터 나온 patch를 각각 <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/p_1.PNG?raw=true" width ="20%" height="20%">이라고 표시한다. 우리는 먼저 mean과 standard deviation of each color channel에 대한 <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/p_2.PNG?raw=true" width ="20%" height="20%">를 normalize한다. 그리고 그것들의 sliced Wasserstein distance <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/p_3.PNG?raw=true" width ="20%" height="20%">을 계산함으로써 statistical similarity를 예측한다. 
+(sliced Wasserstein distance, an efficiently computable randomized
+approximation to earthmovers distance, using 512 projections (Rabin et al., 2011).)
+
+- 직관적으로 작은 Wasserstein distance는 patches의 distribution이 유사하다는 것을 가르킨다. 트레이닝 이미지와 생선된 샘플이 그 spatial resolution에서 appearance와 variation이 유사하다는 것을 보여준다. 
+    - 가장 낮은 해상도인 16 x 16 이미지들로부터 추출된 패치들 간의 거리는 large-scale image structures의 유사성을 의미한다. 반면, finest-level patches는 edges의 sharpness와 noise와 같은 pixel-level의 attributes가 관한 정보를 encode 한다.
  
 
 # 6. Experiments
@@ -160,23 +164,33 @@ Intuitively a smallWasserstein distance indicates that the distribution of the p
 Appendix A 참조 + latent space interpolations.
 [vidoe](https://youtu.be/G06dEcZ-QTg)
 &nbsp; first model- conditional DCGAN, second model- unconditional Wasserstein GAN with gradient penalty.
-* celebA: <br/>
-&nbsp; unconditional DCGAN
-* CIFAR-10: <br />
-&nbsp; Auxiliary Classifier Wasserstein GAN with gradient penalty(ACWGANGP)
+
+- network structure(e.g., conv layers, resizing, training configuration(various normalization layers, minibatch-related operations), and training loss (WGAN-GP, LSGAN) 에 대해서 다룰 예정이다.
 
 ## 6.1 IMPORTANCE OF INDIVIDUAL CONTRIBUTIONS IN TERMS OF STATISTICAL SIMILARITY
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/table1.PNG?raw=true" width ="100%" height="100%">
 
-## 6.1 IMPORTANCE OF INDIVIDUAL CONTRIBUTIONS IN TERMS OF STATISTICAL SIMILARITY
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure3.PNG?raw=true" width ="100%" height="100%">
+
+- SWD와 MS-SSIM을 사용해봤다. 디테일은 논문에서 확인.
+- 일단 top을 먹었다.
+- 좋은 evaluation metric은 colors, textures and viewpoints 에서 풍부한 variation을 보여주는 그럴듯한 이미지를 보상해야한다. 그런데 MS-SSIM에서는 보이지 않았다. 딱봐도 h보다 a가 별로다. 그리고 거의 값이 변하지 않는 것을 볼 수 있는데 왜냐하면 MS-SSIM는 outputs 간의 variation만 측정하고 training set과의 유사성은 측정하지 않기 때문이다. 
+- SWD는 반면에 확실한 개선을 보여준다.
 
 ## 6.2 CONVERGENCE AND TRAINING SPEED
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure4.PNG?raw=true" width ="100%" height="100%">
 
 ## 6.3 HIGH-RESOLUTION IMAGE GENERATION USING CELEBA-HQ DATASET
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure5.PNG?raw=true" width ="100%" height="100%">
 
 ## 6.4 LSUN RESULTS
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure5.PNG?raw=true" width ="100%" height="100%">
+
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure6.PNG?raw=true" width ="100%" height="100%">
 
 ## 6.5 CIFAR10 INCEPTION SCORES
 
+- 8.80 in unsupervised setting. See Appendix D.
 
 # 7. Discussion
 
