@@ -71,52 +71,42 @@ figure2 img
 - 모든 레이어는 trainable하다.
 - 새로운 layers가 추가되면 우리는 그것이 smoothly fade in 되도록 한다.
     - 이미 잘 훈련된 저해상도 layers에 갑작스러운 충격을 주지 않도록 하기 위함이다.
-- 
+
+### Progressive training의 이점
+
+- 안정적이다. (적은 class information과 modes가 있기 때문이다)
+- latent vectors에서 1024 x 1024로 가는 것보다 훨씬 간단한 질문을 계속 하는 것이다.
+    - Chen & Koltun (2017)
+- 실제로 이것은 training을 우리가 WGAN-GP loss와 심지어 LSGAN loss를 이용해서 믿음직한 megapixel-scale 이미지를 합성할 수 있을 정도로 충분히 안정화시켰다.
+
+- 훈련 시간이 줄어들었다.
+    - 대부분의 iterations이 저해상도에서 이루어지기 때문에 같은 quality가 2-6배 정도 빠르게 얻어졌다.
+
+- 연관된 연구들에 대한 것은 논문으로 대체하겠습니다. 읽어보실 분은 읽어보세요.
+    > The idea of growing GANs progressively is related to the work of Wang et al. (2017), who use multiple discriminators that operate on different spatial resolutions. That work in turn is motivated by Durugkar et al. (2016) who use one generator and multiple discriminators concurrently, and Ghosh et al. (2017) who do the opposite with multiple generators and one discriminator. Hierarchical GANs (Denton et al., 2015; Huang et al., 2016; Zhang et al., 2017) define a generator and discriminator for each level of an image pyramid. These methods build on the same observation as our work – that the complex mapping from latents to high-resolution images is easier to learn in steps – but the crucial difference is that we have only a single GAN instead of a hierarchy of them. In contrast to early work on adaptively growing networks, e.g., growing neural gas (Fritzke, 1995) and neuro evolution of augmenting topologies (Stanley & Miikkulainen, 2002) that grow networks greedily, we simply defer the introduction of pre-configured layers. In that sense our approach resembles layer-wise training of autoencoders (Bengio et al., 2007).
+
+# 3. Increasing variation using minibatch standard deviation
+
+- GAN들은 트레이닝 데이터에서 발견되는 variation of subset 만을 포착하는 경향을 가지고 있다.
+    - 이에 대한 해결책으로 "minibatch discrimination"이 제안되었다.
+    - 그들은 feature의 statistics를 계산하는데 individual images들뿐만 아니라 minibatch들로부터도 계산을 한다.
+    - 이는 생성된 이미지들와 훈련 이미지들의 미니배치들이 비슷한 statistics를 따르게 한다.
+    - 이것은 minibatch layer를 Discriminator의 끝부분에 추가함으로써 구현된다. minibatch layer는 input activationd을 array of statistics로 투사하는 large tensor를 배운다.
+    - 각각의 미니배치 속의 example들을 위한 a separate set of statistics는 생성되고 이것은 layer의 output에 concatenate 된다. 그럼으로써 Discriminator는 statistics를 내부적으로 사용할 수 있게 된다.
+
+- 우리는 이 과정을 variation을 높이면서도 엄청나게 단순화시켰다.
+
+- neither learnable params nor new hyperparams.
+1. minibatch에서 각 spatial location 안의 각 features의 standard deviation을 계산했다.
+2. 모든 features와 spatial locations에서의 estimates들을 average해서 single value로 만들었다.
+3. 이 값을 복제하여서 모든 spatial locations와 minibatch에 concatenate한다. 하나의 (constant) feature map을 만들어내는 것이다.
+4. 이 layer는 discriminator의 어느 곳이든 삽입될 수 있지만 끝 쪽에 넣는 것이 최선이라는 것을 발견했다.
+
+- 아래와 같은 방법들이 또 있는데 우리보다 더 variation을 높일 수도 있다는 것을 인정한다. 뒤에서 다루겠다.
+>  Alternative solutions to the variation problem include unrolling the discriminator (Metz et al., 2016) to regularize its updates, and a “repelling regularizer” (Zhao et al., 2017) that adds a new loss term to the generator, trying to encourage it to orthogonalize the feature vectors in a minibatch. The multiple generators of Ghosh et al. (2017) also serve a similar goal. We acknowledge that these solutions may increase the variation even more than our solution – or possibly be orthogonal to it – but leave a detailed comparison to a later time.
 
 
-amples**. <br />
-> We show that our observations can be even projections or more general measurements of different types and **the unknown distribution is still provably recoverable**.
-> A critical assumption for our framework and theory to work is that **the measurement process** is known and satisfies certain technical conditions.
 
-* The idea is simple: rather than distinguish a real image from a generated image as in a traditional GAN, our discriminator must **distinguish a real measurement** from **a simulated measurement of a generated image**.  
-
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/training.PNG?raw=true" width="100%" height="100%">
-  
-# 2. Related Work
-
-* Our work is also closely related to [Gadelha et al. (2016)] where the authors create 3D object shapes from a dataset of 2D projections. We note that their setup is a special case of the AmbientGAN framework where the measurement process creates 2D projections using weighted sums of voxel occupancies.
-
-
-# 3. Notation and our approach
-
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/notation.PNG?raw=true" width="100%" height="100%"><br />
-\* 출처: https://ml-dnn.tistory.com/9#2-1-Notation
-
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/notation_paper.PNG?raw=true" width="100%" height="100%"><br />
-
-
-# 4. Measurement Models
-
-* Block-Pixels: 확률 p에 따라 독립적으로 각각의 픽셀 값이 0
-* Convolve+Noise: k를 convolution kernel 이라고 하고, <img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/noise_distribution.PNG?raw=true" width="10%" height="10%"> 이라고 하면, <br />
-&nbsp;**measurements**는 <br />
-&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/measurement_f.PNG?raw=true" width="20%" height="20%">
-* Block-Patch: 임의로 선정된 k x k patch가 0으로 설정.
-* Keep-Patch: 임의로 선정된 k x k patch 바깥의 값들이 0으로 설정.
-* Extract-Patch: 임의로 선정된 k x k patch가 추출됨.
-* Pad-Rotate-Project: 4면을 모두 패딩하고 회전을 시킴.
-* Pad-Rotate-Project-세타: 위와 같은데 대신 회전각을 정해줌.
-* Gaussian-Projection: random Gaussian vector로 project함.
-
-# 5. Theoretical Result
-
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theoretical_0.PNG?raw=true" width="100%" height="100%"><br />
-<img src="https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/Ambient%20GAN/theoretical_1.PNG?raw=true" width="100%" height="100%">
-
-# 6. Datasets and Model Architectures
-
-* **MNIST**, **CelebA**, **CIFAR-10**
-* MNIST: <br/>
 &nbsp; first model- conditional DCGAN, second model- unconditional Wasserstein GAN with gradient penalty.
 * celebA: <br/>
 &nbsp; unconditional DCGAN
