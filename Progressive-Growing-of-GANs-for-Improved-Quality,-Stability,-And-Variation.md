@@ -184,7 +184,7 @@ Appendix A 참조 + latent space interpolations.
 <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure5.PNG?raw=true" width ="100%" height="100%">
 
 ## 6.4 LSUN RESULTS
-<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure5.PNG?raw=true" width ="100%" height="100%">
+<img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure6.PNG?raw=true" width ="100%" height="100%">
 
 <img src = "https://github.com/Deepest-Project/Greedy-Survey/blob/ys/Papers/PGGAN/Figure7.PNG?raw=true" width ="100%" height="100%">
 
